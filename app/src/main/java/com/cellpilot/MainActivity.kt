@@ -228,10 +228,16 @@ class MainActivity : Activity() {
                         report.append("RSRP ${sig.rsrp} dBm • RSRQ ${sig.rsrq} dB • RSSNR ${sig.rssnr} dB\n")
                     }
                     is CellInfoNr -> if (Build.VERSION.SDK_INT >= 29) {
-                        val id = cell.cellIdentity
-                        val sig = cell.cellSignalStrength
-                        report.append("5G NR: PCI ${id.pci} • TAC ${id.tac} • NCI ${id.nci} • NRARFCN ${id.nrarfcn}\n")
-                        report.append("SS-RSRP ${sig.ssRsrp} dBm • SS-RSRQ ${sig.ssRsrq} dB • SS-SINR ${sig.ssSinr} dB\n")
+                        // Use public getters reflectively to remain compatible with SDK stubs.
+                        val identity = cell.cellIdentity
+                        val signal = cell.cellSignalStrength
+                        fun read(target: Any, getter: String): String = try {
+                            target.javaClass.getMethod(getter).invoke(target)?.toString() ?: "no disponible"
+                        } catch (_: Exception) {
+                            "no disponible"
+                        }
+                        report.append("5G NR: PCI ${read(identity, "getPci")} • TAC ${read(identity, "getTac")} • NCI ${read(identity, "getNci")} • NRARFCN ${read(identity, "getNrarfcn")}\\n")
+                        report.append("SS-RSRP ${read(signal, "getSsRsrp")} dBm • SS-RSRQ ${read(signal, "getSsRsrq")} dB • SS-SINR ${read(signal, "getSsSinr")} dB\\n")
                     }
                     is CellInfoWcdma -> report.append("WCDMA: LAC ${cell.cellIdentity.lac} • CID ${cell.cellIdentity.cid}\n")
                     is CellInfoGsm -> report.append("GSM: LAC ${cell.cellIdentity.lac} • CID ${cell.cellIdentity.cid}\n")
