@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.provider.CallLog
 import android.provider.ContactsContract
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.*
 
@@ -45,7 +46,7 @@ class MainActivity : Activity() {
     private fun home() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 18, 22, 12)
+            setPadding(dp(20), dp(14), dp(20), dp(10))
             setBackgroundColor(bg)
         }
         val header = LinearLayout(this).apply {
@@ -74,6 +75,7 @@ class MainActivity : Activity() {
             textSize = 29f; setTextColor(Color.WHITE); setHintTextColor(muted)
             gravity = Gravity.CENTER
             setSingleLine(true); inputType = android.text.InputType.TYPE_CLASS_PHONE
+            showSoftInputOnFocus = false
             setBackgroundColor(Color.TRANSPARENT)
             setPadding(0, 4, 0, 4)
         }
@@ -94,25 +96,29 @@ class MainActivity : Activity() {
             "4" to "GHI", "5" to "JKL", "6" to "MNO",
             "7" to "PQRS", "8" to "TUV", "9" to "WXYZ",
             "*" to "", "0" to "+", "#" to "")
-        keys.forEach { (digit, letters) ->
+        keys.forEachIndexed { index, (digit, letters) ->
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 background = shape(surface, 30f)
                 isClickable = true
                 isFocusable = true
-                setOnClickListener { number.append(digit) }
+                isSoundEffectsEnabled = true
+                contentDescription = if (letters.isEmpty()) digit else "$digit, $letters"
+                setOnClickListener {
+                    it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    number.append(digit)
+                }
             }
             cell.addView(label(digit, 27f, Color.WHITE, true))
             if (letters.isNotEmpty()) cell.addView(label(letters, 9f, muted, true))
             val lp = GridLayout.LayoutParams(
-                GridLayout.spec(GridLayout.UNDEFINED, 1f),
-                GridLayout.spec(GridLayout.UNDEFINED)
-            ).apply { width = 0; height = dp(62); setMargins(dp(4), dp(4), dp(4), dp(4)) }
+                GridLayout.spec(index / 3, 1f),
+                GridLayout.spec(index % 3, 1f)
+            ).apply { width = 0; height = dp(64); setMargins(dp(4), dp(4), dp(4), dp(4)) }
             grid.addView(cell, lp)
         }
-        root.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
-        root.addView(grid, LinearLayout.LayoutParams(-1, -2))
+        root.addView(grid, LinearLayout.LayoutParams(-1, dp(288)))
 
         val callRow = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(0, 8, 0, 10) }
         val call = TextView(this).apply {
