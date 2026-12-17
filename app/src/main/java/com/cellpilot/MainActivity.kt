@@ -64,7 +64,8 @@ class MainActivity : Activity() {
         root.addView(title)
         root.addView(subtitle)
         root.addView(actionButton("ESCANEAR RED Y CELDAS") { scanNetwork() })
-        root.addView(actionButton("ABRIR SELECCIÓN DE RED / OPERADOR") { openNetworkSettings() })
+        root.addView(actionButton("PRIORIZAR RED MÁS RÁPIDA (5G / 4G)") { openFastNetworkSettings() })
+        root.addView(actionButton("ABRIR SELECCIÓN DE OPERADOR") { openNetworkSettings() })
         root.addView(actionButton("PROBAR CONEXIÓN A INTERNET") { testConnection() })
         root.addView(actionButton("ANALIZAR RENDIMIENTO Y MEMORIA") { showPerformance() })
         root.addView(actionButton("AJUSTES DE AHORRO DE BATERÍA") { openBatterySettings() })
@@ -93,10 +94,30 @@ class MainActivity : Activity() {
         output.text = text
     }
 
+    private fun openFastNetworkSettings() {
+        val message = "SELECCIÓN DE RED MÁS RÁPIDA\n\nEn los ajustes de SIM o Red móvil, busca ‘Tipo de red preferido’ y elige 5G/4G/3G automático o la opción equivalente más rápida que ofrezca tu operador.\n\nSi 5G no está disponible o es inestable, 4G/LTE puede ofrecer mejor velocidad y estabilidad.\n\nCellPilot no cambia la red por sí solo: Android y el operador controlan esos permisos."
+        try {
+            startActivity(Intent(Settings.ACTION_NETWORK_OPERATOR_SETTINGS))
+            show(message)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_NETWORK_SETTINGS))
+                show(message)
+            } catch (_: Exception) {
+                try {
+                    startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+                    show(message)
+                } catch (e: Exception) {
+                    show("No se pudieron abrir los ajustes de red: ${e.localizedMessage}\n\nAbre Ajustes > Red e Internet > SIM > Tipo de red preferido.")
+                }
+            }
+        }
+    }
+
     private fun openNetworkSettings() {
         try {
             startActivity(Intent(Settings.ACTION_NETWORK_OPERATOR_SETTINGS))
-            show("AJUSTES DE RED\n\nSe abrió el panel oficial del teléfono. Si tu operador y fabricante lo permiten, desde allí podrás elegir operador manualmente o cambiar el tipo de red preferido.\n\nCellPilot no fuerza bandas ni celdas ocultando las restricciones de Android.")
+            show("SELECCIÓN DE OPERADOR\n\nSe abrió el panel oficial del teléfono. La búsqueda o selección manual de operador depende de tu SIM y proveedor.")
         } catch (_: Exception) {
             try {
                 startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
