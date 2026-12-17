@@ -5,7 +5,7 @@ on:
     paths: ['CallGuard/**', '.github/workflows/callguard.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,13 +21,24 @@ jobs:
           accept-android-sdk-licenses: true
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build
+      - name: Build standalone APK
         working-directory: CallGuard
         run: gradle assembleDebug
-      - name: Give APK its final project filename
-        run: cp CallGuard/app/build/outputs/apk/debug/app-debug.apk CallGuard.apk
+      - name: Prepare direct APK
+        run: |
+          mkdir -p release
+          cp CallGuard/app/build/outputs/apk/debug/app-debug.apk release/CallGuard.apk
+      - name: Publish direct APK release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="callguard-v$(grep -o 'versionName = "[^"]*"' CallGuard/app/build.gradle.kts | cut -d '"' -f 2)"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "CallGuard $TAG" --notes "Instalador Android individual de CallGuard."
+          fi
+          gh release upload "$TAG" release/CallGuard.apk --clobber
       - uses: actions/upload-artifact@v4
         with:
-          name: CallGuard
-          path: CallGuard.apk
+          name: CallGuard-APK
+          path: release/CallGuard.apk
           if-no-files-found: error
