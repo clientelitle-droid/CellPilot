@@ -101,7 +101,7 @@ class MainActivity : Activity() {
             show(message)
         } catch (_: Exception) {
             try {
-                startActivity(Intent(Settings.ACTION_NETWORK_SETTINGS))
+                startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
                 show(message)
             } catch (_: Exception) {
                 try {
