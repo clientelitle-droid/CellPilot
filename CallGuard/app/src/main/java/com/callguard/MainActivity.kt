@@ -30,6 +30,8 @@ class MainActivity : Activity() {
         permissions()
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     private fun shape(color: Int, radius: Float = 24f): GradientDrawable =
         GradientDrawable().apply { setColor(color); cornerRadius = radius }
 
@@ -50,17 +52,19 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             orientation = LinearLayout.HORIZONTAL
         }
-        header.addView(label("CallGuard", 23f, Color.WHITE, true),
-            LinearLayout.LayoutParams(0, 54, 1f))
+        val appIcon = ImageView(this).apply { setImageResource(R.mipmap.ic_launcher); scaleType = ImageView.ScaleType.FIT_CENTER }
+        header.addView(appIcon, LinearLayout.LayoutParams(dp(42), dp(42)).apply { rightMargin = dp(10) })
+        header.addView(label("CallGuard", 22f, Color.WHITE, true),
+            LinearLayout.LayoutParams(0, dp(54), 1f))
         val shield = TextView(this).apply {
             text = "⚙"; textSize = 25f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
             background = shape(surface, 50f)
             setOnClickListener { spam() }
         }
-        header.addView(shield, LinearLayout.LayoutParams(48, 48))
+        header.addView(shield, LinearLayout.LayoutParams(dp(44), dp(44)))
         root.addView(header)
 
-        root.addView(label("Teclado", 14f, muted), LinearLayout.LayoutParams(-1, 28))
+        root.addView(label("Teclado", 14f, muted), LinearLayout.LayoutParams(-1, dp(26)))
         val entryRow = LinearLayout(this).apply {
             gravity = Gravity.CENTER
             orientation = LinearLayout.HORIZONTAL
@@ -73,7 +77,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.TRANSPARENT)
             setPadding(0, 4, 0, 4)
         }
-        entryRow.addView(number, LinearLayout.LayoutParams(0, 66, 1f))
+        entryRow.addView(number, LinearLayout.LayoutParams(0, dp(58), 1f))
         val erase = TextView(this).apply {
             text = "⌫"; textSize = 27f; setTextColor(muted); gravity = Gravity.CENTER
             setOnClickListener {
@@ -82,7 +86,7 @@ class MainActivity : Activity() {
             }
             setOnLongClickListener { number.text.clear(); true }
         }
-        entryRow.addView(erase, LinearLayout.LayoutParams(48, 60))
+        entryRow.addView(erase, LinearLayout.LayoutParams(dp(44), dp(54)))
         root.addView(entryRow)
 
         val grid = GridLayout(this).apply { columnCount = 3; rowCount = 4; alignmentMode = GridLayout.ALIGN_BOUNDS }
@@ -103,11 +107,12 @@ class MainActivity : Activity() {
             if (letters.isNotEmpty()) cell.addView(label(letters, 9f, muted, true))
             val lp = GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED, 1f),
-                GridLayout.spec(GridLayout.UNDEFINED, 1f)
-            ).apply { width = 0; height = 0; setMargins(5, 5, 5, 5) }
+                GridLayout.spec(GridLayout.UNDEFINED)
+            ).apply { width = 0; height = dp(62); setMargins(dp(4), dp(4), dp(4), dp(4)) }
             grid.addView(cell, lp)
         }
-        root.addView(grid, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        root.addView(grid, LinearLayout.LayoutParams(-1, -2))
 
         val callRow = LinearLayout(this).apply { gravity = Gravity.CENTER; setPadding(0, 8, 0, 10) }
         val call = TextView(this).apply {
@@ -115,7 +120,7 @@ class MainActivity : Activity() {
             background = shape(green, 50f)
             setOnClickListener { dial() }
         }
-        callRow.addView(call, LinearLayout.LayoutParams(76, 58))
+        callRow.addView(call, LinearLayout.LayoutParams(dp(68), dp(58)))
         root.addView(callRow)
 
         val nav = LinearLayout(this).apply {
@@ -123,7 +128,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, 8, 0, 0)
         }
-        nav.addView(navItem("☷", "Recientes") { recents() }, LinearLayout.LayoutParams(0, 58, 1f))
+        nav.addView(navItem("☷", "Recientes") { recents() }, LinearLayout.LayoutParams(0, dp(54), 1f))
         nav.addView(navItem("⌕", "Contactos") { contacts() }, LinearLayout.LayoutParams(0, 58, 1f))
         nav.addView(navItem("▦", "Teclado") { home() }, LinearLayout.LayoutParams(0, 58, 1f))
         root.addView(nav)
